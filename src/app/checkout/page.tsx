@@ -76,8 +76,6 @@ const CheckoutPage = () => {
       order_items,
     };
 
-    console.log(payload);
-
     const params = {
       url: `${endpoints.Orders}`,
       setLoading: setIsSubmitting,
@@ -245,7 +243,7 @@ const CheckoutPage = () => {
         </div>
 
         <div className="mt-4 flex justify-between md:mt-6">
-          <h1 className="font-bold">Total: ${subtotal.toFixed(2)}</h1>
+          <h1 className="font-bold">Total: ${subtotal?.toFixed(2)}</h1>
         </div>
       </div>
     </div>

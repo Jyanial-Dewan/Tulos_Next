@@ -68,12 +68,17 @@ export default function CatalogProvider({
 
   useEffect(() => {
     const loadCartItems = async () => {
+      if (!token.user_id) {
+        dispatch(setCartItem([]));
+        return;
+      }
+
       const cateItemsRes = await fetch(
         `/api${endpoints.CartItems}?user_id=${token.user_id}`,
       );
       const cateItemsData = await cateItemsRes.json();
 
-      dispatch(setCartItem(cateItemsData.result));
+      dispatch(setCartItem(cateItemsData?.result ?? []));
     };
     loadCartItems();
   }, [dispatch, token.user_id, cartController]);

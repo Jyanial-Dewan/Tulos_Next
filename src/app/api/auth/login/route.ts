@@ -89,11 +89,27 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Login failed";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function DELETE() {
-  return NextResponse.json({ message: "Logged out" });
+  const response = NextResponse.json({ message: "Logged out" }, { status: 200 });
+
+  response.cookies.set("access_token", "", {
+    httpOnly: true,
+    secure: false,
+    path: "/",
+    maxAge: 0,
+  });
+  response.cookies.set("refresh_token", "", {
+    httpOnly: true,
+    secure: true,
+    path: "/",
+    maxAge: 0,
+  });
+
+  return response;
 }

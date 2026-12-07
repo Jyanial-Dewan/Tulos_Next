@@ -105,11 +105,17 @@ const CartDropdown = () => {
           Subtotal: ${subtotal?.toFixed(2)}
         </div>
         <div className="border-b"></div>
-        <Button asChild className="flex-1 py-1">
-          <Link href="/checkout" onClick={() => setOpen(false)}>
+        {cartItems?.length ? (
+          <Button asChild className="flex-1 py-1">
+            <Link href="/checkout" onClick={() => setOpen(false)}>
+              Proceed to Buy
+            </Link>
+          </Button>
+        ) : (
+          <Button className="flex-1 py-1" disabled>
             Proceed to Buy
-          </Link>
-        </Button>
+          </Button>
+        )}
       </PopoverContent>
     </Popover>
   );

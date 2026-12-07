@@ -28,9 +28,23 @@ function buildConnectionString(raw: string | undefined): string | undefined {
 const poolConfig = {
   connectionString: buildConnectionString(process.env.DATABASE_URLL),
   ssl: { rejectUnauthorized: false },
+  max: 5,
 };
 
-export const prisma = new PrismaClient({ adapter: new PrismaPg(poolConfig) });
+// Reuse a single Prisma client across hot reloads in development. Creating a
+// new client on every reload leaks a connection pool and can exhaust Postgres'
+// available connection slots.
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
+
+export const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({ adapter: new PrismaPg(poolConfig) });
+
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}
 export async function checkDatabaseConnection(): Promise<boolean> {
   try {
     await prisma.$connect();
