@@ -95,10 +95,12 @@ const CheckoutPage = () => {
   };
 
   return (
-    <div className="grid grid-cols-2 gap-6">
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-4 md:gap-6 lg:grid-cols-2">
       {/* Shipment Details */}
-      <div className="border p-4">
-        <h1 className="font-semibold text-2xl mb-6">Shipment Details</h1>
+      <div className="rounded-lg border p-4 md:p-6">
+        <h1 className="mb-4 text-xl font-semibold md:mb-6 md:text-2xl">
+          Shipment Details
+        </h1>
         <form id="form-order" onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup className="space-y-2">
             <Controller
@@ -152,7 +154,10 @@ const CheckoutPage = () => {
                   <FieldLabel>Payment Method</FieldLabel>
 
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger aria-invalid={fieldState.invalid}>
+                    <SelectTrigger
+                      aria-invalid={fieldState.invalid}
+                      className="w-full"
+                    >
                       <SelectValue placeholder="Select payment method" />
                     </SelectTrigger>
 
@@ -186,29 +191,33 @@ const CheckoutPage = () => {
       </div>
 
       {/* Order Details */}
-      <div className="p-4 bg-gray-100">
-        <h1 className="font-semibold text-2xl">Order Details</h1>
-        <div className="flex flex-col gap-4 mt-6 pb-4 border-b">
+      <div className="rounded-lg bg-gray-100 p-4 md:p-6">
+        <h1 className="text-xl font-semibold md:text-2xl">Order Details</h1>
+        <div className="mt-4 flex flex-col gap-4 border-b pb-4 md:mt-6">
           {cartItems?.map((item) => (
-            <div key={item.cart_item_id} className="flex justify-between">
-              <div className="w-[60px] h-[75px] overflow-hidden">
+            <div
+              key={item.cart_item_id}
+              className="grid grid-cols-[60px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[60px_minmax(0,1fr)_auto]"
+            >
+              <div className="h-[75px] w-[60px] overflow-hidden rounded">
                 <Image
                   src={item.image_url}
                   alt="image"
                   width={60}
                   height={75}
+                  className="h-full w-full object-cover"
                 />
               </div>
-              <div className="w-[60%]">
-                <p className="font-semibold">{item.product_name}</p>
-                <div className="flex gap-2 mt-1 text-sm">
+              <div className="min-w-0">
+                <p className="font-semibold break-words">{item.product_name}</p>
+                <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-sm">
                   {item.color_id && (
                     <p>Color: {colorName(item.color_id, colors)}</p>
                   )}
                   {item.size_id && <p>Size: {sizeName(item.size_id, sizes)}</p>}
                 </div>
               </div>
-              <div className="flex justify-between items-center px-3 border-2 border-amber-500 rounded-full w-28 h-10">
+              <div className="col-span-2 flex h-10 w-28 items-center justify-between rounded-full border-2 border-amber-500 px-3 sm:col-span-1 sm:justify-self-end">
                 {item.quantity > 1 ? (
                   <button
                     onClick={() =>
@@ -235,8 +244,8 @@ const CheckoutPage = () => {
           ))}
         </div>
 
-        <div className="flex justify-between mt-6">
-          <h1 className="font-bold">Total: ${subtotal}</h1>
+        <div className="mt-4 flex justify-between md:mt-6">
+          <h1 className="font-bold">Total: ${subtotal.toFixed(2)}</h1>
         </div>
       </div>
     </div>
