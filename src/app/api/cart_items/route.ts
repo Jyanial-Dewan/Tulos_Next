@@ -28,10 +28,12 @@ export async function GET(req: Request) {
     });
 
     return NextResponse.json({ result });
-  } catch (error: any) {
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch cart items";
     return NextResponse.json(
       {
-        error: error.message,
+        error: message,
       },
       { status: 500 },
     );
@@ -68,8 +70,10 @@ export async function POST(req: Request) {
       { result, message: "Item added to cart" },
       { status: 201 },
     );
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to add to cart";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -117,16 +121,49 @@ export async function PUT(req: Request) {
       { result, message: "Item updated" },
       { status: 200 },
     );
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to update cart item";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function DELETE(req: Request) {
   const { searchParams } = new URL(req.url);
   const itemId = searchParams.get("cart_item_id");
+  const itemIds = searchParams.get("cart_item_ids");
 
   try {
+    if (itemIds) {
+      const ids = itemIds
+        .split(",")
+        .map((id) => Number(id.trim()))
+        .filter((id) => Number.isInteger(id) && id > 0);
+
+      if (ids.length === 0) {
+        return NextResponse.json(
+          { message: "Valid cart item ids are required" },
+          { status: 422 },
+        );
+      }
+
+      const result = await prisma.cart_items.deleteMany({
+        where: {
+          cart_item_id: {
+            in: ids,
+          },
+        },
+      });
+
+      return NextResponse.json(
+        {
+          result,
+          message: `${result.count} cart item(s) deleted`,
+        },
+        { status: 200 },
+      );
+    }
+
     if (!itemId) {
       return NextResponse.json(
         { message: "Cart item id is required" },
@@ -147,7 +184,9 @@ export async function DELETE(req: Request) {
       },
       { status: 200 },
     );
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to delete cart item(s)";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

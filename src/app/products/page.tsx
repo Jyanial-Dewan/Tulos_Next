@@ -71,10 +71,10 @@ export default function Products() {
   const [total, setTotal] = useState(0);
   const [totalPage, setTotalPage] = useState(1);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Record<FacetKey, number[]>>(
-    createEmptySelection,
-  );
-  const [facetCounts, setFacetCounts] = useState<FacetCounts>(createEmptyCounts);
+  const [selected, setSelected] =
+    useState<Record<FacetKey, number[]>>(createEmptySelection);
+  const [facetCounts, setFacetCounts] =
+    useState<FacetCounts>(createEmptyCounts);
   const [facetsLoaded, setFacetsLoaded] = useState(false);
   const [priceBounds, setPriceBounds] = useState({ min: 100, max: 100000 });
   const [priceRange, setPriceRange] = useState<[number, number] | null>(null);
@@ -127,7 +127,7 @@ export default function Products() {
     {
       key: "colors",
       trigger: "Colors",
-      items: colors.map((color) => ({
+      items: colors?.map((color) => ({
         id: color.color_id,
         label: color.color_name,
       })),
@@ -168,9 +168,7 @@ export default function Products() {
     value: config.key,
     trigger: config.trigger,
     content: (
-      <div
-        className={`flex flex-col gap-2 ${config.containerClassName ?? ""}`}
-      >
+      <div className={`flex flex-col gap-2 ${config.containerClassName ?? ""}`}>
         {config.items.map((item) => {
           const checked = selected[config.key].includes(item.id);
           const count =
@@ -203,48 +201,51 @@ export default function Products() {
   useEffect(() => {
     let active = true;
 
-    const timer = setTimeout(async () => {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: String(limit),
-      });
-      if (query.trim()) params.set("q", query.trim());
-      facetKeys.forEach((key) => {
-        if (selected[key].length > 0) {
-          params.set(key, selected[key].join(","));
-        }
-      });
-      if (priceRange) {
-        params.set("min_price", String(priceRange[0]));
-        params.set("max_price", String(priceRange[1]));
-      }
-
-      setIsLoading(true);
-      try {
-        const res = await loadData({
-          url: `${endpoints.ProductsFaceted}?${params.toString()}`,
+    const timer = setTimeout(
+      async () => {
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: String(limit),
         });
-        if (!active || !res?.data) {
-          if (active) {
-            setProducts([]);
-            setTotal(0);
-            setTotalPage(1);
+        if (query.trim()) params.set("q", query.trim());
+        facetKeys.forEach((key) => {
+          if (selected[key].length > 0) {
+            params.set(key, selected[key].join(","));
           }
-          return;
+        });
+        if (priceRange) {
+          params.set("min_price", String(priceRange[0]));
+          params.set("max_price", String(priceRange[1]));
         }
 
-        setProducts(res.data.result ?? []);
-        setTotal(res.data.total ?? 0);
-        setTotalPage(res.data.totalPages ?? 1);
-        setFacetCounts(res.data.facets ?? createEmptyCounts());
-        setFacetsLoaded(true);
-        if (res.data.priceRange) {
-          setPriceBounds(res.data.priceRange);
+        setIsLoading(true);
+        try {
+          const res = await loadData({
+            url: `${endpoints.ProductsFaceted}?${params.toString()}`,
+          });
+          if (!active || !res?.data) {
+            if (active) {
+              setProducts([]);
+              setTotal(0);
+              setTotalPage(1);
+            }
+            return;
+          }
+
+          setProducts(res.data.result ?? []);
+          setTotal(res.data.total ?? 0);
+          setTotalPage(res.data.totalPages ?? 1);
+          setFacetCounts(res.data.facets ?? createEmptyCounts());
+          setFacetsLoaded(true);
+          if (res.data.priceRange) {
+            setPriceBounds(res.data.priceRange);
+          }
+        } finally {
+          if (active) setIsLoading(false);
         }
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    }, query.trim() ? 300 : 0);
+      },
+      query.trim() ? 300 : 0,
+    );
 
     return () => {
       active = false;
