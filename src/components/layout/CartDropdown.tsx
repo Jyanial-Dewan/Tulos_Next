@@ -12,12 +12,25 @@ import {
   deleteItem,
   increaseQuantity,
 } from "@/store/slices/productSlice";
+import { deleteData } from "@/utility/httpRequest";
+import { endpoints } from "@/variables/variables";
 import { Minus, Plus, ShoppingBag, Trash } from "lucide-react";
 import Image from "next/image";
 
 const CartDropdown = () => {
   const { cartItems } = useAppSelector((state) => state.product);
   const dispatch = useAppDispatch();
+
+  const handleDeleteItem = async (cartItemId: number) => {
+    const res = await deleteData({
+      url: `${endpoints.CartItems}?cart_item_id=${cartItemId}`,
+      isToast: true,
+    });
+
+    if (res?.status === 200) {
+      dispatch(deleteItem(cartItemId));
+    }
+  };
   const subtotal = cartItems?.reduce((total, item) => {
     return total + Number(item.price) * item.quantity;
   }, 0);
@@ -69,9 +82,7 @@ const CartDropdown = () => {
                     <Minus size={16} />
                   </button>
                 ) : (
-                  <button
-                    onClick={() => dispatch(deleteItem(item.cart_item_id))}
-                  >
+                  <button onClick={() => handleDeleteItem(item.cart_item_id)}>
                     <Trash size={16} />
                   </button>
                 )}
