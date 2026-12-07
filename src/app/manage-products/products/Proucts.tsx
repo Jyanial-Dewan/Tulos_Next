@@ -86,6 +86,11 @@ const Products = () => {
       columnFilters,
       columnVisibility,
       rowSelection,
+      globalFilter: query,
+      pagination: {
+        pageIndex: currentPage - 1,
+        pageSize: limit,
+      },
     },
   });
   const hiddenColumns = [

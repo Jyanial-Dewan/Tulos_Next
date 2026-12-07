@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Heart, Menu, ShoppingBag, User, X } from "lucide-react";
+import { Heart, Menu, User, X } from "lucide-react";
 import { navLinks } from "@/data/data";
 import Image from "next/image";
 import logo from "@/images/tulos_logo.png";
 import Dropdown from "../Topbar/Dropdown";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { useAppSelector } from "@/hooks/useAppStore";
 import CartDropdown from "./CartDropdown";
 
 export default function Navbar() {

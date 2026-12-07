@@ -24,4 +24,5 @@ export const endpoints = {
   ProductImages: "/product_images",
   CartItems: "/cart_items",
   Orders: "/orders",
+  Dashboard: "/dashboard",
 };

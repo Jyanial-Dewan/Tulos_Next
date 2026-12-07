@@ -12,17 +12,33 @@ import {
   deleteItem,
   increaseQuantity,
 } from "@/store/slices/productSlice";
+import { deleteData } from "@/utility/httpRequest";
+import { endpoints } from "@/variables/variables";
 import { Minus, Plus, ShoppingBag, Trash } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 
 const CartDropdown = () => {
   const { cartItems } = useAppSelector((state) => state.product);
   const dispatch = useAppDispatch();
+  const [open, setOpen] = useState(false);
+
+  const handleDeleteItem = async (cartItemId: number) => {
+    const res = await deleteData({
+      url: `${endpoints.CartItems}?cart_item_id=${cartItemId}`,
+      isToast: true,
+    });
+
+    if (res?.status === 200) {
+      dispatch(deleteItem(cartItemId));
+    }
+  };
   const subtotal = cartItems?.reduce((total, item) => {
     return total + Number(item.price) * item.quantity;
   }, 0);
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button className="rounded-full cursor-pointer w-7 h-7 p-1.5 relative">
           <ShoppingBag className="text-white" />
@@ -69,9 +85,7 @@ const CartDropdown = () => {
                     <Minus size={16} />
                   </button>
                 ) : (
-                  <button
-                    onClick={() => dispatch(deleteItem(item.cart_item_id))}
-                  >
+                  <button onClick={() => handleDeleteItem(item.cart_item_id)}>
                     <Trash size={16} />
                   </button>
                 )}
@@ -91,7 +105,11 @@ const CartDropdown = () => {
           Subtotal: ${subtotal?.toFixed(2)}
         </div>
         <div className="border-b"></div>
-        <Button className="flex-1 py-1">Proceed to Buy</Button>
+        <Button asChild className="flex-1 py-1">
+          <Link href="/checkout" onClick={() => setOpen(false)}>
+            Proceed to Buy
+          </Link>
+        </Button>
       </PopoverContent>
     </Popover>
   );
