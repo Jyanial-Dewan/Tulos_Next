@@ -12,13 +12,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useAppSelector } from "@/hooks/useAppStore";
 import { Spinner } from "@/components/ui/spinner";
 import { loadData, postData, putData } from "@/utility/httpRequest";
@@ -27,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { IProduct, IProductTags } from "@/store/slices/productSlice";
 import { convertToTitleCase } from "@/utility/general";
+import SearchableSelect from "@/components/searchableSelect/SearchableSelect";
 
 interface Props {
   setProduct?: React.Dispatch<React.SetStateAction<IProduct | undefined>>;
@@ -239,25 +233,17 @@ const AddEditProduct = ({ setProduct, action, product }: Props) => {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>Category</FieldLabel>
 
-                      <Select
+                      <SearchableSelect
                         value={field.value}
                         onValueChange={field.onChange}
-                      >
-                        <SelectTrigger aria-invalid={fieldState.invalid}>
-                          <SelectValue placeholder="Select a category" />
-                        </SelectTrigger>
-
-                        <SelectContent>
-                          {catagories?.map((category) => (
-                            <SelectItem
-                              key={category.catagory_id}
-                              value={category.catagory_id.toString()}
-                            >
-                              {category.catagory_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        placeholder="Select a category"
+                        searchPlaceholder="Search categories..."
+                        invalid={fieldState.invalid}
+                        options={(catagories ?? []).map((category) => ({
+                          label: category.catagory_name,
+                          value: category.catagory_id.toString(),
+                        }))}
+                      />
 
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
@@ -273,25 +259,17 @@ const AddEditProduct = ({ setProduct, action, product }: Props) => {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>Brand</FieldLabel>
 
-                      <Select
+                      <SearchableSelect
                         value={field.value}
                         onValueChange={field.onChange}
-                      >
-                        <SelectTrigger aria-invalid={fieldState.invalid}>
-                          <SelectValue placeholder="Select a brand" />
-                        </SelectTrigger>
-
-                        <SelectContent>
-                          {brands?.map((brand) => (
-                            <SelectItem
-                              key={brand.brand_id}
-                              value={brand.brand_id.toString()}
-                            >
-                              {brand.brand_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        placeholder="Select a brand"
+                        searchPlaceholder="Search brands..."
+                        invalid={fieldState.invalid}
+                        options={(brands ?? []).map((brand) => ({
+                          label: brand.brand_name,
+                          value: brand.brand_id.toString(),
+                        }))}
+                      />
 
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
@@ -307,25 +285,17 @@ const AddEditProduct = ({ setProduct, action, product }: Props) => {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>Collection</FieldLabel>
 
-                      <Select
+                      <SearchableSelect
                         value={field.value}
                         onValueChange={field.onChange}
-                      >
-                        <SelectTrigger aria-invalid={fieldState.invalid}>
-                          <SelectValue placeholder="Select a collection" />
-                        </SelectTrigger>
-
-                        <SelectContent>
-                          {collections?.map((collection) => (
-                            <SelectItem
-                              key={collection.collection_id}
-                              value={collection.collection_id.toString()}
-                            >
-                              {collection.collection_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        placeholder="Select a collection"
+                        searchPlaceholder="Search collections..."
+                        invalid={fieldState.invalid}
+                        options={(collections ?? []).map((collection) => ({
+                          label: collection.collection_name,
+                          value: collection.collection_id.toString(),
+                        }))}
+                      />
 
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
@@ -341,25 +311,17 @@ const AddEditProduct = ({ setProduct, action, product }: Props) => {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>Gender</FieldLabel>
 
-                      <Select
+                      <SearchableSelect
                         value={field.value}
                         onValueChange={field.onChange}
-                      >
-                        <SelectTrigger aria-invalid={fieldState.invalid}>
-                          <SelectValue placeholder="Select a gender" />
-                        </SelectTrigger>
-
-                        <SelectContent>
-                          {genders?.map((gender) => (
-                            <SelectItem
-                              key={gender.gender_id}
-                              value={gender.gender_id.toString()}
-                            >
-                              {gender.gender_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        placeholder="Select a gender"
+                        searchPlaceholder="Search genders..."
+                        invalid={fieldState.invalid}
+                        options={(genders ?? []).map((gender) => ({
+                          label: gender.gender_name,
+                          value: gender.gender_id.toString(),
+                        }))}
+                      />
 
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
@@ -375,25 +337,17 @@ const AddEditProduct = ({ setProduct, action, product }: Props) => {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>Availability</FieldLabel>
 
-                      <Select
+                      <SearchableSelect
                         value={field.value}
                         onValueChange={field.onChange}
-                      >
-                        <SelectTrigger aria-invalid={fieldState.invalid}>
-                          <SelectValue placeholder="Select an availability" />
-                        </SelectTrigger>
-
-                        <SelectContent>
-                          {availabilities?.map((availability) => (
-                            <SelectItem
-                              key={availability.availability_id}
-                              value={availability.availability_id.toString()}
-                            >
-                              {availability.availability_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        placeholder="Select an availability"
+                        searchPlaceholder="Search availabilities..."
+                        invalid={fieldState.invalid}
+                        options={(availabilities ?? []).map((availability) => ({
+                          label: availability.availability_name,
+                          value: availability.availability_id.toString(),
+                        }))}
+                      />
 
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
